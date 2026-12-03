@@ -1,0 +1,23 @@
+name: threadforge-quartz-10-21-0
+services:
+  postgres18:
+    image: pgvector/pgvector:pg18
+    environment:
+      POSTGRES_DB: threadforge
+      POSTGRES_USER: threadforge
+      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD:-change_me_local_only}
+    volumes:
+      - ./packages/db/migrations/0001_initial_10_20.sql:/docker-entrypoint-initdb.d/01_initial.sql:ro
+      - ./packages/db/migrations/0002_upgrade_10_21_0_pg18.sql:/docker-entrypoint-initdb.d/02_upgrade_10_21_0.sql:ro
+    ports:
+      - "127.0.0.1:5432:5432"
+
+  forgecore:
+    build:
+      context: .
+      dockerfile: Dockerfile
+    image: ghcr.io/threadforge-inc/threadforge-quartz:10.21.0
+    depends_on:
+      - postgres18
+    ports:
+      - "127.0.0.1:4173:4173"

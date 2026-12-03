@@ -1,0 +1,45 @@
+{
+  "release": "10.21.0",
+  "versionCode": 10210,
+  "ownerPolicyKeyId": "fecef81a7f13b2de",
+  "installerPath": "/downloads/quartz/",
+  "domains": {
+    "threadforgeofficial.com": {
+      "role": "parent_hub",
+      "upstream": "http://127.0.0.1:3000",
+      "servesWebApp": true,
+      "servesDownloads": true,
+      "headers": {
+        "Strict-Transport-Security": "max-age=31536000; includeSubDomains; preload",
+        "X-Content-Type-Options": "nosniff",
+        "Referrer-Policy": "strict-origin-when-cross-origin"
+      }
+    },
+    "threadforge.live": {
+      "role": "commercial_saas_credits_byok",
+      "upstream": "http://127.0.0.1:3000",
+      "servesApiRoutes": [
+        "/api/health",
+        "/api/auth/me",
+        "/api/quartz/license",
+        "/api/quartz/domains",
+        "/api/quartz/stream",
+        "/api/quartz/search",
+        "/api/quartz/imagine"
+      ],
+      "sseBuffering": false,
+      "servesDownloads": true
+    },
+    "threadforge.cloud": {
+      "role": "open_core_runtime_studio_registry",
+      "upstream": "http://127.0.0.1:4173",
+      "fallbackWebUpstream": "http://127.0.0.1:3000",
+      "servesDownloads": true,
+      "headers": {
+        "Cross-Origin-Opener-Policy": "same-origin",
+        "Cross-Origin-Embedder-Policy": "credentialless",
+        "X-Content-Type-Options": "nosniff"
+      }
+    }
+  }
+}

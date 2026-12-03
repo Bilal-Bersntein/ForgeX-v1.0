@@ -1,0 +1,214 @@
+@import "tailwindcss";
+@custom-variant dark (&:where(.dark, .dark *));
+
+@theme {
+  --font-sans: "Plus Jakarta Sans", ui-sans-serif, system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+  --font-display: "Space Grotesk", "Plus Jakarta Sans", ui-sans-serif, system-ui, sans-serif;
+  --font-mono: "JetBrains Mono", ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
+
+  --color-forgex-cyan: #00F0FF;
+  --color-forgex-cobalt: #0055FF;
+  --color-forgex-violet: #7B2CBF;
+  --color-forgex-obsidian: #0B0D12;
+  --color-forgex-slate: #10141E;
+}
+
+:root,
+:root[data-theme="dark"] {
+  color-scheme: dark;
+  --q-canvas: #0B0D12;
+  --q-surface: #0F131C;
+  --q-card: #141924;
+  --q-muted: #1B2231;
+  --q-border: #263147;
+  --q-border-subtle: #1A2130;
+  --q-fg: #F8FAFC;
+  --q-fg-muted: #CBD5E1;
+  --q-fg-subtle: #8B98AD;
+  --q-accent: #00D8FF;
+  --q-accent-soft: rgba(0, 216, 255, 0.14);
+  --q-accent-fg: #05111B;
+  --q-cta: #00E5FF;
+  --q-cta-fg: #05111B;
+  --q-cobalt: #0055FF;
+  --q-violet: #7B2CBF;
+  --q-font-sans: "Plus Jakarta Sans", ui-sans-serif, system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+  --q-font-display: "Space Grotesk", "Plus Jakarta Sans", ui-sans-serif, system-ui, sans-serif;
+  --q-font-size: 14px;
+  --color-ring: #00D8FF;
+}
+
+:root[data-theme="dark"][data-preset="vesper"] {
+  --q-canvas: #0E0F12;
+  --q-surface: #14161B;
+  --q-card: #1A1D24;
+  --q-muted: #242934;
+  --q-border: #32394A;
+  --q-border-subtle: #212630;
+  --q-fg: #FFFFFF;
+  --q-fg-muted: #D4D8E1;
+  --q-fg-subtle: #9AA3B5;
+  --q-accent: #38BDF8;
+  --q-accent-soft: rgba(56, 189, 248, 0.16);
+  --q-accent-fg: #071420;
+  --q-cta: #38BDF8;
+  --q-cta-fg: #071420;
+  --color-ring: #38BDF8;
+}
+
+:root[data-theme="dark"][data-preset="obsidian"] {
+  --q-canvas: #07080C;
+  --q-surface: #0D1017;
+  --q-card: #121622;
+  --q-muted: #1A2032;
+  --q-border: #2A3350;
+  --q-border-subtle: #191F30;
+  --q-fg: #FAFAFA;
+  --q-fg-muted: #D4D8E8;
+  --q-fg-subtle: #929BB5;
+  --q-accent: #9D4EDD;
+  --q-accent-soft: rgba(157, 78, 221, 0.18);
+  --q-accent-fg: #FFFFFF;
+  --q-cta: #00E5FF;
+  --q-cta-fg: #05111B;
+  --color-ring: #9D4EDD;
+}
+
+:root[data-theme="dark"][data-preset="graphite"] {
+  --q-canvas: #11151E;
+  --q-surface: #171D29;
+  --q-card: #1D2433;
+  --q-muted: #273044;
+  --q-border: #394661;
+  --q-border-subtle: #263042;
+  --q-fg: #F1F5F9;
+  --q-fg-muted: #CBD5E1;
+  --q-fg-subtle: #94A3B8;
+  --q-accent: #2E8BFF;
+  --q-accent-soft: rgba(46, 139, 255, 0.18);
+  --q-accent-fg: #FFFFFF;
+  --q-cta: #00D8FF;
+  --q-cta-fg: #05111B;
+  --color-ring: #2E8BFF;
+}
+
+:root[data-theme="light"] {
+  color-scheme: light;
+  --q-canvas: #F5F7FB;
+  --q-surface: #FFFFFF;
+  --q-card: #FFFFFF;
+  --q-muted: #E9EEF7;
+  --q-border: #CBD5E1;
+  --q-border-subtle: #E2E8F0;
+  --q-fg: #0B1220;
+  --q-fg-muted: #334155;
+  --q-fg-subtle: #64748B;
+  --q-accent: #0055FF;
+  --q-accent-soft: rgba(0, 85, 255, 0.1);
+  --q-accent-fg: #FFFFFF;
+  --q-cta: #0055FF;
+  --q-cta-fg: #FFFFFF;
+  --q-cobalt: #0055FF;
+  --q-violet: #7B2CBF;
+  --color-ring: #0055FF;
+}
+
+:root[data-theme="dark"][data-contrast="strong"] {
+  --q-border: #556687;
+  --q-border-subtle: #3B4966;
+  --q-fg: #FFFFFF;
+  --q-fg-muted: #F1F5F9;
+  --q-fg-subtle: #CBD5E1;
+}
+
+:root[data-theme="light"][data-contrast="strong"] {
+  --q-border: #64748B;
+  --q-border-subtle: #94A3B8;
+  --q-fg: #020617;
+  --q-fg-muted: #0F172A;
+  --q-fg-subtle: #334155;
+}
+
+@layer base {
+  html,
+  body,
+  #root {
+    height: 100%;
+    font-family: var(--q-font-sans);
+    font-size: var(--q-font-size);
+    background-color: var(--q-canvas);
+    color: var(--q-fg);
+    letter-spacing: 0.01em;
+    -webkit-tap-highlight-color: transparent;
+  }
+
+  button,
+  [role="button"],
+  a {
+    cursor: pointer;
+  }
+
+  *:focus-visible {
+    outline: 2px solid var(--color-ring);
+    outline-offset: 2px;
+  }
+}
+
+.forgex-display {
+  font-family: var(--q-font-display);
+}
+
+.forgex-gradient-text {
+  background: linear-gradient(135deg, #00F0FF 0%, #0066FF 55%, #8B3DFF 100%);
+  -webkit-background-clip: text;
+  background-clip: text;
+  color: transparent;
+}
+
+.forgex-logo-glow {
+  filter: drop-shadow(0 0 22px rgba(0, 224, 255, 0.24))
+    drop-shadow(0 6px 18px rgba(123, 44, 191, 0.22));
+}
+
+.quartz-scroll {
+  scrollbar-width: thin;
+  scrollbar-color: rgba(100, 116, 139, 0.45) transparent;
+}
+
+.quartz-scroll::-webkit-scrollbar {
+  width: 6px;
+  height: 6px;
+}
+
+.quartz-scroll::-webkit-scrollbar-track {
+  background: transparent;
+}
+
+.quartz-scroll::-webkit-scrollbar-thumb {
+  background-color: rgba(100, 116, 139, 0.45);
+  border-radius: 9999px;
+}
+
+@keyframes quartz-caret {
+  0%, 49% {
+    opacity: 1;
+  }
+  50%, 100% {
+    opacity: 0;
+  }
+}
+
+.animate-quartz-caret {
+  animation: quartz-caret 0.9s infinite;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  *,
+  *::before,
+  *::after {
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.01ms !important;
+    scroll-behavior: auto !important;
+  }
+}

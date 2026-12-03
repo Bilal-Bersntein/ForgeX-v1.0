@@ -1,0 +1,15 @@
+# Dependencies & build outputs
+node_modules/
+target/
+packaging/build-temp/
+**/__pycache__/
+*.pyc
+*.tsbuildinfo
+
+# Local ephemeral / developer test signing keys (NEVER commit private keys)
+.keys-local/
+packaging/keys/*.jks
+packaging/keys/*.pfx
+packaging/keys/*.p12
+packaging/keys/*.key
+packaging/keys/*.pkcs8.pem

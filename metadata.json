@@ -1,0 +1,6 @@
+{
+  "name": "ThreadForge Quartz Android",
+  "description": "ThreadForge Quartz 10.21.0 Android edition featuring multi-mode Chat, Code, Media, Apps, and Games workflows with live streaming and structured recovery states.",
+  "requestFramePermissions": [],
+  "majorCapabilities": ["MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"]
+}

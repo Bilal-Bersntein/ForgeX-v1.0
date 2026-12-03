@@ -1,0 +1,35 @@
+{
+  "product": "ThreadForge Quartz Android",
+  "versionName": "10.21.0",
+  "versionCode": 10210,
+  "targetSdk": 35,
+  "minSdk": 26,
+  "signingStatus": "pending_release_keystore",
+  "distributionPaths": {
+    "official": "https://threadforgeofficial.com/downloads/quartz/",
+    "live": "https://threadforge.live/downloads/quartz/",
+    "cloud": "https://threadforge.cloud/downloads/quartz/"
+  },
+  "artifacts": [
+    {
+      "id": "android-apk-universal",
+      "filename": "threadforge-quartz-10.21.0-universal.apk",
+      "channel": "direct_install",
+      "path": "/downloads/quartz/threadforge-quartz-10.21.0-universal.apk",
+      "sha256": "PENDING_RELEASE_SIGNING",
+      "ready": false,
+      "buildCommand": "cd android && ./gradlew assembleRelease"
+    },
+    {
+      "id": "android-aab-play",
+      "filename": "threadforge-quartz-10.21.0-release.aab",
+      "channel": "google_play",
+      "path": "/downloads/quartz/threadforge-quartz-10.21.0-release.aab",
+      "sha256": "PENDING_RELEASE_SIGNING",
+      "ready": false,
+      "buildCommand": "cd android && ./gradlew bundleRelease"
+    }
+  ],
+  "ownerPolicyKeyId": "fecef81a7f13b2de",
+  "stagedAt": "2026-12-02T14:59:35.233Z"
+}
