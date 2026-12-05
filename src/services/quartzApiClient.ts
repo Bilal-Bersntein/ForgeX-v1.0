@@ -85,6 +85,8 @@ export interface StreamTurnParams {
   modelId: string;
   reasoningDepth: ReasoningDepth;
   attachNemotronLlmsTxt?: boolean;
+  activeSkillIds?: string[];
+  groundKnowledge?: boolean;
   personalization?: {
     customInstructions?: string;
     responseStyle?: string;
@@ -413,6 +415,8 @@ export async function streamCloudResponse(params: StreamTurnParams): Promise<Str
     modelId,
     reasoningDepth,
     attachNemotronLlmsTxt,
+    activeSkillIds,
+    groundKnowledge,
     personalization,
     simulateFault,
     signal,
@@ -472,6 +476,8 @@ export async function streamCloudResponse(params: StreamTurnParams): Promise<Str
         modelId,
         reasoningDepth,
         attachNemotronLlmsTxt,
+        activeSkillIds,
+        groundKnowledge,
         personalization,
         simulateFault,
       }),

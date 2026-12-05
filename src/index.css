@@ -202,6 +202,44 @@
   animation: quartz-caret 0.9s infinite;
 }
 
+@keyframes forgex-3d-dance {
+  0% {
+    transform: perspective(220px) rotateY(0deg) rotateX(8deg) translateY(0px) scale(1);
+  }
+  25% {
+    transform: perspective(220px) rotateY(155deg) rotateX(-10deg) translateY(-3px) scale(1.06);
+  }
+  50% {
+    transform: perspective(220px) rotateY(360deg) rotateX(8deg) translateY(1px) scale(0.98);
+  }
+  75% {
+    transform: perspective(220px) rotateY(520deg) rotateX(-8deg) translateY(-3px) scale(1.05);
+  }
+  100% {
+    transform: perspective(220px) rotateY(720deg) rotateX(8deg) translateY(0px) scale(1);
+  }
+}
+
+@keyframes forgex-orbit-spin {
+  from {
+    transform: rotate(0deg);
+  }
+  to {
+    transform: rotate(360deg);
+  }
+}
+
+.forgex-3d-dancer {
+  transform-style: preserve-3d;
+  animation: forgex-3d-dance 3.4s cubic-bezier(0.37, 0, 0.23, 1) infinite;
+  will-change: transform;
+}
+
+.forgex-orbit-ring {
+  animation: forgex-orbit-spin 2.6s linear infinite;
+  will-change: transform;
+}
+
 @media (prefers-reduced-motion: reduce) {
   *,
   *::before,

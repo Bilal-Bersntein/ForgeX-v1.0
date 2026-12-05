@@ -1,6 +1,7 @@
 import { useCallback, useEffect, useState } from 'react';
 import { ChatScreen } from './components/ChatScreen';
 import { CodeWorkspacePane } from './components/CodeWorkspacePane';
+import { DesktopDownloadModal } from './components/DesktopDownloadModal';
 import { ModeContextPanel } from './components/ModeContextPanel';
 import { DesktopModeRail, MobileBottomModeBar } from './components/ModeSwitcher';
 import { PromptComposer } from './components/PromptComposer';
@@ -12,6 +13,7 @@ import type { QuartzModeId, SettingsSectionId } from './types/quartz';
 export default function App() {
   const store = useQuartzStore();
   const [toolsDrawerOpen, setToolsDrawerOpen] = useState(false);
+  const [downloadModalOpen, setDownloadModalOpen] = useState(false);
   const [settingsOpen, setSettingsOpen] = useState(false);
   const [settingsSection, setSettingsSection] = useState<SettingsSectionId>('general');
   const [focusSettingsSearch, setFocusSettingsSearch] = useState(false);
@@ -195,6 +197,7 @@ export default function App() {
         onSelectMode={handleSelectMode}
         onSelectProject={store.selectProject}
         onOpenPlugins={() => openSettingsModal('plugins', false)}
+        onOpenDownloadApp={() => setDownloadModalOpen(true)}
         onOpenSettings={() => openSettingsModal('general', false)}
       />
 
@@ -277,6 +280,7 @@ export default function App() {
           onSelectProject={store.selectProject}
           onCreateProject={store.createProject}
           onSelectModel={store.selectModel}
+          onAddCustomModel={store.addCustomModel}
           onRefreshModels={() => void store.refreshHealth()}
           onChangeReasoningDepth={store.setReasoningDepth}
           onOpenGeneralSettings={() => openSettingsModal('general', false)}
@@ -376,6 +380,11 @@ export default function App() {
         onExportWorkspace={store.exportWorkspaceBundle}
         onClearAllLocalData={store.clearAllLocalData}
         onResetProjects={store.resetProjectsToDefaults}
+      />
+
+      <DesktopDownloadModal
+        open={downloadModalOpen}
+        onClose={() => setDownloadModalOpen(false)}
       />
     </div>
   );

@@ -5,7 +5,6 @@ import {
   Copy,
   ExternalLink,
   Info,
-  Loader2,
   Paperclip,
   ShieldAlert,
   Square,
@@ -13,7 +12,6 @@ import {
   XCircle,
 } from 'lucide-react';
 import { useEffect, useRef, useState } from 'react';
-import { formatMicroUsd } from '../core/deterministicTools';
 import { getQuartzMode } from '../modes/modeDefinitions';
 import type {
   BrowserActuationRule,
@@ -32,7 +30,31 @@ import type {
 import { ErrorRecoveryCard } from './ErrorRecoveryCard';
 import { GeneratedMediaCard } from './GeneratedMediaCard';
 import { MarkdownContent, type ApplyCodeHandler } from './MarkdownContent';
-import { ForgeXLogo, ModeIcon } from './QuartzLogo';
+import { ForgeXLogo, ForgeXThinkingLogo, ModeIcon } from './QuartzLogo';
+
+const THINKING_VERBS = [
+  'Noodling…',
+  'Doodling…',
+  'Cooking…',
+  'Brainstorming…',
+  'Moonwalking…',
+  'Sculpting…',
+  'Synthesizing…',
+  'Connecting dots…',
+] as const;
+
+function useCyclingThinkingVerb(active: boolean): string {
+  const [idx, setIdx] = useState(0);
+  useEffect(() => {
+    if (!active) return undefined;
+    setIdx(Math.floor(Math.random() * THINKING_VERBS.length));
+    const timer = window.setInterval(() => {
+      setIdx((prev) => (prev + 1) % THINKING_VERBS.length);
+    }, 1850);
+    return () => window.clearInterval(timer);
+  }, [active]);
+  return THINKING_VERBS[idx];
+}
 
 interface ChatScreenProps {
   activeMode: QuartzModeId;
@@ -314,63 +336,44 @@ function MessageItem({
 
   const engineLabel =
     message.telemetry?.engine === 'deterministic'
-      ? 'Deterministic'
+      ? 'Tool Check'
       : message.telemetry?.engine === 'grounded_search'
-        ? 'Grounded Search'
+        ? 'Web Grounded'
         : message.telemetry?.engine === 'media_synthesis'
-          ? message.generatedMedia
-            ? `${message.generatedMedia.profileLabel} · ${message.generatedMedia.runtimeLabel}`
-            : 'Media Synthesis'
+          ? 'Media Studio'
           : message.telemetry?.engine === 'media_spec'
-            ? 'Media Spec'
+            ? 'Design Spec'
             : message.routeUsed === 'local_fallback'
-              ? 'Offline Inspector'
-              : message.modelLabel || message.telemetry?.adapterLabel || 'Cloud API';
+              ? 'Local Mode'
+              : message.modelLabel || 'FORGEX';
 
   const latencyLabel = formatLatency(message.telemetry?.latencyMs);
-  const costLabel =
-    message.telemetry !== undefined ? formatMicroUsd(message.telemetry.costMicroUsd) : null;
 
   return (
     <article className="mx-auto w-full max-w-3xl">
-      <div className="rounded-2xl border border-[var(--q-border)] bg-[var(--q-card)] px-4 py-3.5 shadow-sm sm:px-5 sm:py-4">
-        <div className="mb-2.5 flex items-center justify-between gap-2 border-b border-[var(--q-border-subtle)] pb-2">
-          <div className="flex min-w-0 flex-wrap items-center gap-x-1.5 gap-y-0.5 text-xs text-[var(--q-fg-subtle)]">
+      <div className="rounded-2xl border border-[var(--q-border-subtle)] bg-[var(--q-card)]/90 px-4 py-3.5 sm:px-6 sm:py-4.5">
+        <div className="mb-3 flex items-center justify-between gap-2 pb-1">
+          <div className="flex min-w-0 flex-wrap items-center gap-x-2 gap-y-0.5 text-xs text-[var(--q-fg-subtle)]">
             <ModeIcon modeId={message.modeId} className="h-4 w-4 shrink-0 text-[var(--q-accent)]" />
-            <span className="font-medium text-[var(--q-fg)] whitespace-nowrap">
-              FORGEX {mode.label}
+            <span className="font-semibold text-[var(--q-fg)] whitespace-nowrap">
+              FORGEX
             </span>
             <span aria-hidden="true">·</span>
-            <span className="font-mono text-[11px] text-[var(--q-fg-muted)] whitespace-nowrap">
+            <span className="text-[var(--q-fg-muted)] whitespace-nowrap">
               {engineLabel}
             </span>
             {message.telemetry?.webGrounded && (
               <>
                 <span aria-hidden="true">·</span>
-                <span className="font-mono text-[11px] text-[var(--q-accent)] whitespace-nowrap">
-                  Web Grounded
+                <span className="text-[var(--q-accent)] whitespace-nowrap">
+                  Web sources
                 </span>
               </>
             )}
-            {typeof message.telemetry?.indexedItemCount === 'number' &&
-              message.telemetry.indexedItemCount > 0 && (
-                <>
-                  <span aria-hidden="true">·</span>
-                  <span className="font-mono text-[11px] text-[var(--q-fg-subtle)] whitespace-nowrap">
-                    Indexed ({message.telemetry.indexedItemCount})
-                  </span>
-                </>
-              )}
             {conversationSteps === 'verbose' && latencyLabel && (
               <>
                 <span aria-hidden="true">·</span>
                 <span className="font-mono tabular-nums whitespace-nowrap">{latencyLabel}</span>
-              </>
-            )}
-            {costLabel && !isStreaming && (
-              <>
-                <span aria-hidden="true">·</span>
-                <span className="font-mono tabular-nums whitespace-nowrap">{costLabel}</span>
               </>
             )}
             <span aria-hidden="true">·</span>
@@ -378,13 +381,13 @@ function MessageItem({
             {message.status === 'aborted' && (
               <>
                 <span aria-hidden="true">·</span>
-                <span className="text-amber-400 whitespace-nowrap">Stopped ($0)</span>
+                <span className="text-amber-400 whitespace-nowrap">Stopped</span>
               </>
             )}
             {message.status === 'error' && (
               <>
                 <span aria-hidden="true">·</span>
-                <span className="text-red-400 whitespace-nowrap">Interrupted ($0)</span>
+                <span className="text-red-400 whitespace-nowrap">Interrupted</span>
               </>
             )}
           </div>
@@ -411,47 +414,14 @@ function MessageItem({
           )}
         </div>
 
-        {/* Transparent Failover Notice (shown only when requested upstream failed over to another live engine) */}
-        {message.telemetry?.failoverFrom && (
-          <div className="mb-3 flex items-start gap-2 rounded-lg border border-amber-500/40 bg-amber-500/12 px-3 py-2 text-[11px] text-amber-200">
+        {/* Concise Failover Notice (shown only when requested upstream transparently failed over) */}
+        {message.telemetry?.failoverFrom && !message.generatedMedia && (
+          <div className="mb-3 flex items-start gap-2 rounded-lg border border-amber-500/35 bg-amber-500/10 px-3 py-2 text-[11px] text-amber-200">
             <Info className="mt-0.5 h-3.5 w-3.5 shrink-0 text-amber-400" aria-hidden="true" />
-            {message.generatedMedia ? (
-              <span className="leading-snug">
-                <strong className="font-mono text-amber-300">[Failover Active]</strong>{' '}
-                {/^local\b/i.test(message.telemetry.failoverFrom)
-                  ? message.telemetry.failoverFrom
-                  : `Local ${message.telemetry.failoverFrom}`}{' '}
-                offline → Routed via{' '}
-                <strong className="font-mono text-amber-100">
-                  {message.generatedMedia.runtimeLabel}
-                </strong>
-                : Render completed successfully
-              </span>
-            ) : (
-              <span>
-                Routed via <strong className="font-mono">{engineLabel}</strong> —{' '}
-                {message.telemetry.failoverFrom} unavailable
-                {message.telemetry.failoverReason ? ` (${message.telemetry.failoverReason})` : ''}.
-              </span>
-            )}
-          </div>
-        )}
-
-        {/* Verbose Step Trace (only when Appearance -> Conversation steps = Verbose) */}
-        {conversationSteps === 'verbose' && message.telemetry && !isStreaming && (
-          <div className="mb-3 flex flex-wrap items-center gap-x-3 gap-y-1 rounded-lg border border-[var(--q-border-subtle)] bg-[var(--q-canvas)] px-3 py-1.5 font-mono text-[11px] text-[var(--q-fg-subtle)]">
-            <span>engine={message.telemetry.engine}</span>
-            {message.telemetry.provider && <span>provider={message.telemetry.provider}</span>}
-            {message.telemetry.adapterLabel && <span>adapter={message.telemetry.adapterLabel}</span>}
-            {message.telemetry.reasoningDepth && (
-              <span>depth={message.telemetry.reasoningDepth}</span>
-            )}
-            {typeof message.telemetry.firstTokenMs === 'number' && (
-              <span>ttft={message.telemetry.firstTokenMs}ms</span>
-            )}
-            {message.telemetry.requestId && (
-              <span>req={message.telemetry.requestId.slice(0, 14)}</span>
-            )}
+            <span>
+              Routed via <strong className="font-medium">{engineLabel}</strong> —{' '}
+              {message.telemetry.failoverFrom} was unavailable.
+            </span>
           </div>
         )}
 
@@ -550,6 +520,7 @@ export function ChatScreen({
 }: ChatScreenProps) {
   const mode = getQuartzMode(activeMode);
   const bottomAnchorRef = useRef<HTMLDivElement | null>(null);
+  const thinkingVerb = useCyclingThinkingVerb(lifecycle === 'loading' || lifecycle === 'streaming');
   const [previewModal, setPreviewModal] = useState<{
     url: string;
     title: string;
@@ -561,6 +532,7 @@ export function ChatScreen({
   }, [messages.length, lifecycle, activeError]);
 
   const isEmpty = messages.length === 0 && lifecycle === 'idle' && !activeError;
+  void connectorRoute;
 
   return (
     <main className="quartz-scroll relative flex-1 overflow-y-auto px-4 py-5 sm:px-6 lg:py-8">
@@ -597,37 +569,25 @@ export function ChatScreen({
 
       {isEmpty ? (
         <section className="mx-auto flex min-h-full w-full max-w-3xl flex-col items-center justify-center py-6 text-center">
-          {/* Flagship Centered FORGEX Monogram & Greeting */}
+          {/* Calm, Airy DeepSeek/Qwen/Kimi-Inspired FORGEX Welcome */}
           <div className="mb-10 flex flex-col items-center">
-            <div className="mb-6 flex items-center justify-center">
-              <ForgeXLogo className="h-20 w-20 sm:h-24 sm:w-24" glow />
+            <div className="mb-5 flex items-center justify-center">
+              <ForgeXLogo className="h-18 w-18 sm:h-22 sm:w-22" glow />
             </div>
 
             <h2 className="forgex-display text-3xl font-semibold tracking-tight text-[var(--q-fg)] sm:text-[38px] sm:leading-[1.15] [text-wrap:balance]">
               Welcome back, {preferredName?.trim() || 'Bilal'}.
             </h2>
-            <p className="mt-2 text-lg font-normal text-[var(--q-fg-subtle)] sm:text-xl">
+            <p className="mt-2 text-base font-normal text-[var(--q-fg-subtle)] sm:text-lg">
               Where should we pick up?
             </p>
 
-            <div className="mt-5 flex flex-wrap items-center justify-center gap-x-2.5 gap-y-1 text-[11px] font-medium tracking-[0.14em] uppercase text-[var(--q-fg-subtle)]">
-              <span className="text-[var(--q-accent)]">INTELLIGENCE. ENGINEERED TO EXECUTE.</span>
-              <span aria-hidden="true" className="opacity-45">·</span>
-              <span>
-                {activeMode === 'games' || activeMode === 'apps'
-                  ? 'Think Beyond. Execute Anything.'
-                  : 'Prompt to Proof. Ship at Velocity.'}
-              </span>
-            </div>
-
-            <p className="mt-3 flex flex-wrap items-center justify-center gap-x-2 text-xs text-[var(--q-fg-subtle)]">
+            <p className="mt-4 flex flex-wrap items-center justify-center gap-x-2 text-xs text-[var(--q-fg-subtle)]">
               <span className="font-medium text-[var(--q-fg-muted)]">{mode.label}</span>
               <span aria-hidden="true">·</span>
               <span>{mode.surfaceName}</span>
               <span aria-hidden="true">·</span>
-              <span className="font-mono text-[11px] text-[var(--q-fg-muted)]">
-                {selectedModelLabel}
-              </span>
+              <span className="text-[var(--q-fg-muted)]">{selectedModelLabel}</span>
             </p>
           </div>
 
@@ -638,7 +598,7 @@ export function ChatScreen({
                   key={action.id}
                   type="button"
                   onClick={() => onSelectQuickPrompt(action.prompt)}
-                  className="group flex min-h-[104px] flex-col justify-between rounded-2xl border border-[var(--q-border)] bg-[var(--q-card)]/85 p-4 text-left transition-colors hover:border-[var(--q-accent)]/70 hover:bg-[var(--q-muted)]/60"
+                  className="group flex min-h-[100px] flex-col justify-between rounded-2xl border border-[var(--q-border-subtle)] bg-[var(--q-card)]/75 p-4 text-left transition-colors hover:border-[var(--q-accent)]/60 hover:bg-[var(--q-muted)]/55"
                 >
                   <div>
                     <div className="flex items-center justify-between gap-2">
@@ -675,53 +635,45 @@ export function ChatScreen({
             />
           ))}
 
-          {/* Explicit Loading / Thinking State */}
+          {/* Bold, Playful 3D Animated FORGEX Thinking State (No billing/token noise) */}
           {lifecycle === 'loading' && (
             <section
               role="status"
               aria-live="polite"
-              className="mx-auto flex w-full max-w-3xl items-center justify-between gap-4 rounded-2xl border border-[var(--q-accent)]/45 bg-[var(--q-card)] px-4 py-4 shadow-sm"
+              className="mx-auto flex w-full max-w-3xl items-center justify-between gap-4 rounded-2xl border border-[var(--q-border-subtle)] bg-[var(--q-card)]/90 px-5 py-4"
             >
-              <div className="flex min-w-0 items-center gap-3">
-                <Loader2
-                  className="h-5 w-5 shrink-0 animate-spin text-[var(--q-accent)]"
-                  aria-hidden="true"
-                />
+              <div className="flex min-w-0 items-center gap-3.5">
+                <ForgeXThinkingLogo size="md" />
                 <div className="min-w-0">
-                  <p className="text-sm font-semibold text-[var(--q-fg)]">
-                    {selectedModelLabel} is thinking…
+                  <p className="forgex-display text-sm font-semibold tracking-tight text-[var(--q-fg)]">
+                    {thinkingVerb}
                   </p>
-                  <p className="text-xs text-[var(--q-fg-muted)]">
-                    {connectorRoute === 'local_fallback'
-                      ? 'Preparing local response ($0.0000)'
-                      : 'Streaming response · Zero charge if cancelled or failed'}
+                  <p className="text-xs text-[var(--q-fg-subtle)]">
+                    FORGEX is crafting your response
                   </p>
                 </div>
               </div>
               <button
                 type="button"
                 onClick={onStopStreaming}
-                className="inline-flex min-h-[38px] items-center gap-1.5 rounded-lg border border-[var(--q-border)] bg-[var(--q-muted)] px-3 py-1.5 text-xs font-medium text-[var(--q-fg)] transition-colors hover:border-red-500 hover:bg-red-500/20 whitespace-nowrap shrink-0"
+                className="inline-flex min-h-[36px] items-center gap-1.5 rounded-lg border border-[var(--q-border)] bg-[var(--q-surface)] px-3 py-1.5 text-xs font-medium text-[var(--q-fg)] transition-colors hover:border-red-500/70 hover:bg-red-500/15 whitespace-nowrap shrink-0"
               >
                 <Square className="h-3 w-3 fill-current" aria-hidden="true" />
-                <span>Cancel</span>
+                <span>Stop</span>
               </button>
             </section>
           )}
 
-          {/* Explicit Streaming In-Progress Control Strip */}
+          {/* Clean Streaming Indicator with Mini Dancing 3D FORGEX Emblem */}
           {lifecycle === 'streaming' && (
             <div
               role="status"
               aria-live="polite"
               className="mx-auto flex w-full max-w-3xl items-center justify-between gap-3 px-1 text-xs text-[var(--q-fg-muted)]"
             >
-              <div className="flex items-center gap-2">
-                <Loader2
-                  className="h-3.5 w-3.5 animate-spin text-[var(--q-accent)]"
-                  aria-hidden="true"
-                />
-                <span>Streaming from {selectedModelLabel}</span>
+              <div className="flex items-center gap-2.5">
+                <ForgeXThinkingLogo size="sm" />
+                <span className="font-medium text-[var(--q-fg)]">{thinkingVerb}</span>
               </div>
               <button
                 type="button"
@@ -729,7 +681,7 @@ export function ChatScreen({
                 className="inline-flex min-h-[34px] items-center gap-1.5 rounded-lg px-2.5 py-1 text-xs font-medium text-red-400 transition-colors hover:bg-red-500/15 whitespace-nowrap shrink-0"
               >
                 <Square className="h-3 w-3 fill-current" aria-hidden="true" />
-                <span>Stop generating</span>
+                <span>Stop</span>
               </button>
             </div>
           )}

@@ -527,6 +527,15 @@ export function useQuartzStore() {
     setDegradedBanner(null);
   }, []);
 
+  const addCustomModel = useCallback((entry: ModelCatalogEntry) => {
+    setModelCatalog((prev) => {
+      const filtered = prev.filter(
+        (m) => !(m.provider === entry.provider && m.id === entry.id)
+      );
+      return [entry, ...filtered];
+    });
+  }, []);
+
   const selectExecutionEnv = useCallback(
     (env: ExecutionEnvironment) => {
       setExecutionEnv(env);
@@ -1289,6 +1298,10 @@ export function useQuartzStore() {
                 modelId: selectedModelId,
                 reasoningDepth,
                 attachNemotronLlmsTxt: currentSettings.attachNemotronLlmsTxt,
+                activeSkillIds: currentSettings.plugins
+                  .filter((p) => p.active)
+                  .map((p) => p.id),
+                groundKnowledge: true,
                 personalization: {
                   customInstructions: currentSettings.customInstructions,
                   responseStyle: currentSettings.responseStyle,
@@ -1761,6 +1774,7 @@ export function useQuartzStore() {
     selectProject,
     createProject,
     selectModel,
+    addCustomModel,
     setReasoningDepth,
     setDraft,
     sendPrompt,

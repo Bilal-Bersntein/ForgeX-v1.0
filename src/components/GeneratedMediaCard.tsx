@@ -10,7 +10,6 @@ import {
   RefreshCw,
 } from 'lucide-react';
 import { useCallback, useEffect, useRef, useState } from 'react';
-import { formatMicroUsd } from '../core/deterministicTools';
 import type {
   GeneratedMediaArtifact,
   MediaGenerationSettings,
@@ -467,23 +466,18 @@ export function GeneratedMediaCard({ artifact, onRegenerate }: GeneratedMediaCar
         )}
       </div>
 
-      {/* Title, Telemetry & Palette */}
-      <div className="flex flex-wrap items-start justify-between gap-3">
+      {/* Clean Title, Dimensions & Palette (no verbose technical render dump) */}
+      <div className="flex flex-wrap items-center justify-between gap-3">
         <div className="min-w-0">
           <div className="flex flex-wrap items-center gap-2">
             <p className="text-sm font-semibold text-[var(--q-fg)]">{artifact.title}</p>
-            <span className="inline-flex items-center gap-1 rounded-md border border-[var(--q-border)] bg-[var(--q-canvas)] px-2 py-0.5 font-mono text-[11px] text-[var(--q-accent)]">
-              {artifact.outputKind === 'video' ? (
-                <Film className="h-3 w-3" aria-hidden="true" />
-              ) : (
-                <ImageIcon className="h-3 w-3" aria-hidden="true" />
-              )}
-              <span>{artifact.outputKind.toUpperCase()}</span>
+            <span className="text-xs text-[var(--q-fg-subtle)]">
+              {artifact.outputKind === 'video' ? 'Motion Video' : 'Image'} · {artifact.aspectRatio} ·{' '}
+              <span className="tabular-nums">
+                {artifact.width}×{artifact.height}
+              </span>
             </span>
           </div>
-          <p className="mt-1 font-mono text-[11px] text-[var(--q-fg-subtle)]">
-            {artifact.profileLabel} · {artifact.runtimeLabel} · {artifact.width}×{artifact.height} ({artifact.aspectRatio}) · seed {artifact.seed} · {artifact.steps} steps · CFG {artifact.cfgScale} · {(artifact.latencyMs / 1000).toFixed(1)}s · {formatMicroUsd(artifact.costMicroUsd)}
-          </p>
         </div>
 
         <div className="flex items-center gap-1.5">
@@ -498,22 +492,6 @@ export function GeneratedMediaCard({ artifact, onRegenerate }: GeneratedMediaCar
           ))}
         </div>
       </div>
-
-      {artifact.enhancedPrompt && artifact.enhancedPrompt !== artifact.prompt && (
-        <div className="rounded-lg border border-[var(--q-border-subtle)] bg-[var(--q-canvas)]/80 px-3 py-2 text-[11px] leading-relaxed text-[var(--q-fg-muted)]">
-          <div className="flex flex-wrap items-center gap-x-2 gap-y-1">
-            <span className="font-mono text-[10px] font-semibold uppercase tracking-wider text-[var(--q-accent)]">
-              Auto-Expanded Prompt
-            </span>
-            {artifact.styleTokens && artifact.styleTokens.length > 0 && (
-              <span className="font-mono text-[10px] text-[var(--q-fg-subtle)]">
-                · {artifact.styleTokens.slice(0, 4).join(' · ')}
-              </span>
-            )}
-          </div>
-          <p className="mt-1 text-[11px] text-[var(--q-fg-muted)]">{artifact.enhancedPrompt}</p>
-        </div>
-      )}
 
       {exportError && (
         <p className="rounded-lg border border-red-500/35 bg-red-500/10 px-3 py-1.5 text-xs text-red-300">

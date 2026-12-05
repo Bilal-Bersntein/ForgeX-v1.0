@@ -7,6 +7,7 @@ import {
   HardDrive,
   KeyRound,
   Lock,
+  Plus,
   RefreshCw,
   Search,
   Server,
@@ -31,6 +32,7 @@ interface ModelSelectorPopoverProps {
   providerStatus: ProviderStatusSummary | null;
   onSelectModel: (entry: ModelCatalogEntry) => void;
   onRefreshModels: () => void;
+  onAddCustomModel?: (entry: ModelCatalogEntry) => void;
   onOpenVault?: () => void;
 }
 
@@ -74,14 +76,55 @@ export function ModelSelectorPopover({
   providerStatus,
   onSelectModel,
   onRefreshModels,
+  onAddCustomModel,
   onOpenVault,
 }: ModelSelectorPopoverProps) {
   const [open, setOpen] = useState(false);
   const [searchQuery, setSearchQuery] = useState('');
   const [tierFilter, setTierFilter] = useState<TierFilter>('all');
   const [providerFilter, setProviderFilter] = useState<ProviderFilter>('all');
+  const [showAddForm, setShowAddForm] = useState(false);
+  const [customProvider, setCustomProvider] = useState<ProviderId>('openrouter');
+  const [customModelId, setCustomModelId] = useState('');
+  const [customLabel, setCustomLabel] = useState('');
+  const [customTier, setCustomTier] = useState<'free' | 'local' | 'paid-frontier'>('free');
   const containerRef = useRef<HTMLDivElement | null>(null);
   const searchInputRef = useRef<HTMLInputElement | null>(null);
+
+  const handleSaveCustomModel = () => {
+    const id = customModelId.trim();
+    if (!id || !onAddCustomModel) return;
+    const label = customLabel.trim() || id.split('/').pop() || id;
+    const vaultProvider =
+      customProvider === 'ollama_local' || customProvider === 'ollama_cloud'
+        ? 'ollama'
+        : customProvider === 'openrouter' ||
+            customProvider === 'nvidia' ||
+            customProvider === 'openai' ||
+            customProvider === 'anthropic' ||
+            customProvider === 'gemini'
+          ? customProvider
+          : undefined;
+    const entry: ModelCatalogEntry = {
+      id,
+      label,
+      provider: customProvider,
+      summary: `Custom ${PROVIDER_META[customProvider]?.shortLabel ?? customProvider} model`,
+      pricingTier: customProvider === 'ollama_local' ? 'local' : customTier,
+      contextWindow: '128K',
+      capabilities: ['chat', 'code'],
+      supportsCode: true,
+      supportsReasoning: true,
+      costHint: customProvider === 'ollama_local' ? 'Local' : customTier === 'free' ? 'Free / BYOK' : 'Provider key',
+      vaultProvider,
+    };
+    onAddCustomModel(entry);
+    onSelectModel(entry);
+    setCustomModelId('');
+    setCustomLabel('');
+    setShowAddForm(false);
+    setOpen(false);
+  };
 
   useEffect(() => {
     if (!open) return;
@@ -251,10 +294,10 @@ export function ModelSelectorPopover({
                 const locked = isModelTierLocked(entry, providerStatus);
                 const tierColor =
                   entry.pricingTier === 'paid-frontier'
-                    ? 'border-amber-500/35 bg-amber-500/10 text-amber-300'
+                    ? 'text-amber-300'
                     : entry.pricingTier === 'local'
-                      ? 'border-emerald-500/35 bg-emerald-500/10 text-emerald-300'
-                      : 'border-cyan-500/35 bg-cyan-500/10 text-cyan-300';
+                      ? 'text-emerald-300'
+                      : 'text-[var(--q-accent)]';
 
                 return (
                   <li key={`${entry.provider}:${entry.id}`}>
@@ -271,13 +314,11 @@ export function ModelSelectorPopover({
                       }`}
                     >
                       <div className="min-w-0 flex-1">
-                        <div className="flex flex-wrap items-center gap-1.5">
+                        <div className="flex flex-wrap items-center gap-x-2 gap-y-0.5">
                           <span className="truncate font-mono text-xs font-semibold text-[var(--q-fg)]">
                             {entry.label}
                           </span>
-                          <span
-                            className={`inline-flex items-center rounded border px-1.5 py-0.2 font-mono text-[9px] font-semibold uppercase tracking-wide whitespace-nowrap ${tierColor}`}
-                          >
+                          <span className={`text-[10px] font-medium whitespace-nowrap ${tierColor}`}>
                             {pricingTierLabel(entry.pricingTier)}
                           </span>
                           {entry.llmsTxtUrl && (
@@ -323,12 +364,109 @@ export function ModelSelectorPopover({
             )}
           </ul>
 
-          {/* Clean Vault Action Footer */}
-          {onOpenVault && (
-            <div className="flex items-center justify-between border-t border-[var(--q-border)] bg-[var(--q-canvas)] px-3 py-2 text-[11px]">
+          {/* Quick Inline Add / Edit Custom Model Drawer */}
+          {showAddForm && onAddCustomModel && (
+            <div
+              role="group"
+              aria-label="Install or Edit Custom Model"
+              className="space-y-2 border-t border-[var(--q-border)] bg-[var(--q-card)] px-3 py-3"
+            >
+              <div className="flex items-center justify-between gap-2">
+                <p className="text-[11px] font-semibold text-[var(--q-fg)]">
+                  Install or Edit Custom Model
+                </p>
+                <button
+                  type="button"
+                  onClick={() => setShowAddForm(false)}
+                  className="text-[11px] text-[var(--q-fg-subtle)] hover:text-[var(--q-fg)]"
+                >
+                  Cancel
+                </button>
+              </div>
+              <div className="grid grid-cols-2 gap-2">
+                <select
+                  aria-label="Model provider"
+                  value={customProvider}
+                  onChange={(e) => setCustomProvider(e.target.value as ProviderId)}
+                  className="min-h-[32px] rounded-lg border border-[var(--q-border)] bg-[var(--q-canvas)] px-2 text-xs text-[var(--q-fg)]"
+                >
+                  <option value="openrouter">OpenRouter</option>
+                  <option value="ollama_local">Ollama Local</option>
+                  <option value="ollama_cloud">Ollama Cloud</option>
+                  <option value="nvidia">NVIDIA NIM</option>
+                  <option value="openai">OpenAI / Compatible</option>
+                  <option value="anthropic">Anthropic Claude</option>
+                  <option value="gemini">Google Gemini</option>
+                </select>
+                <select
+                  aria-label="Model tier"
+                  value={customTier}
+                  onChange={(e) =>
+                    setCustomTier(e.target.value as 'free' | 'local' | 'paid-frontier')
+                  }
+                  className="min-h-[32px] rounded-lg border border-[var(--q-border)] bg-[var(--q-canvas)] px-2 text-xs text-[var(--q-fg)]"
+                >
+                  <option value="free">Free / Open</option>
+                  <option value="local">Local Runtime</option>
+                  <option value="paid-frontier">Paid Frontier</option>
+                </select>
+              </div>
+              <input
+                type="text"
+                value={customModelId}
+                onChange={(e) => setCustomModelId(e.target.value)}
+                onKeyDown={(e) => {
+                  if (e.key === 'Enter') {
+                    e.preventDefault();
+                    handleSaveCustomModel();
+                  }
+                }}
+                placeholder="Model ID (e.g. qwen/qwen3-coder:free or llama3.3:70b)"
+                className="min-h-[32px] w-full rounded-lg border border-[var(--q-border)] bg-[var(--q-canvas)] px-2.5 font-mono text-xs text-[var(--q-fg)] placeholder:text-[var(--q-fg-subtle)] focus:border-[var(--q-accent)] focus:outline-none"
+              />
+              <div className="flex gap-2">
+                <input
+                  type="text"
+                  value={customLabel}
+                  onChange={(e) => setCustomLabel(e.target.value)}
+                  onKeyDown={(e) => {
+                    if (e.key === 'Enter') {
+                      e.preventDefault();
+                      handleSaveCustomModel();
+                    }
+                  }}
+                  placeholder="Display name (optional)"
+                  className="min-h-[32px] flex-1 rounded-lg border border-[var(--q-border)] bg-[var(--q-canvas)] px-2.5 text-xs text-[var(--q-fg)] placeholder:text-[var(--q-fg-subtle)] focus:border-[var(--q-accent)] focus:outline-none"
+                />
+                <button
+                  type="button"
+                  onClick={handleSaveCustomModel}
+                  disabled={!customModelId.trim()}
+                  className="min-h-[32px] rounded-lg bg-[var(--q-accent)] px-3 text-xs font-semibold text-[var(--q-accent-fg)] disabled:opacity-45 whitespace-nowrap"
+                >
+                  Save Model
+                </button>
+              </div>
+            </div>
+          )}
+
+          {/* Clean Action Footer: Add Custom Model + API Key Vault */}
+          <div className="flex items-center justify-between gap-2 border-t border-[var(--q-border)] bg-[var(--q-canvas)] px-3 py-2 text-[11px]">
+            {onAddCustomModel ? (
+              <button
+                type="button"
+                onClick={() => setShowAddForm((prev) => !prev)}
+                className="inline-flex items-center gap-1 font-medium text-[var(--q-fg-muted)] hover:text-[var(--q-fg)] whitespace-nowrap"
+              >
+                <Plus className="h-3.5 w-3.5 text-[var(--q-accent)]" aria-hidden="true" />
+                <span>{showAddForm ? 'Hide editor' : 'Add custom model'}</span>
+              </button>
+            ) : (
               <span className="text-[var(--q-fg-subtle)]">
-                Unlock OpenAI, Claude, OpenRouter &amp; NVIDIA keys
+                Configure provider keys in Vault
               </span>
+            )}
+            {onOpenVault && (
               <button
                 type="button"
                 onClick={() => {
@@ -340,8 +478,8 @@ export function ModelSelectorPopover({
                 <KeyRound className="h-3 w-3" aria-hidden="true" />
                 <span>API Key Vault</span>
               </button>
-            </div>
-          )}
+            )}
+          </div>
         </div>
       )}
     </div>

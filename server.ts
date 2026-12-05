@@ -19,6 +19,16 @@ import {
 } from './src/config/mediaModels.ts';
 import { buildDeterministicEnhancedPrompt } from './src/core/promptEnhancer.ts';
 import {
+  buildActiveSkillsDirective,
+  buildKnowledgeGroundingBlock,
+  deleteKnowledgeDocument,
+  getDesktopReleaseBundleDownload,
+  ingestKnowledgeDocument,
+  listDesktopReleaseBundles,
+  listKnowledgeDocuments,
+  searchKnowledgeBase,
+} from './src/server/knowledgeRag.ts';
+import {
   buildNemotronReferencePromptBlock,
   fetchNemotronLlmsTxt,
 } from './src/server/llmsTxtService.ts';
@@ -290,6 +300,8 @@ interface StreamRequestBody {
   modelId?: unknown;
   reasoningDepth?: unknown;
   attachNemotronLlmsTxt?: unknown;
+  activeSkillIds?: unknown;
+  groundKnowledge?: unknown;
   personalization?: unknown;
   simulateFault?: unknown;
 }
@@ -1376,6 +1388,98 @@ async function createServer() {
     res.json(payload);
   });
 
+  // Enterprise Knowledge RAG Ingestion & Semantic Retrieval
+  app.get('/api/forgex/knowledge', (_req, res) => {
+    res.json({
+      ok: true,
+      documents: listKnowledgeDocuments(),
+    });
+  });
+
+  app.post('/api/forgex/knowledge', (req, res) => {
+    const body = (req.body ?? {}) as {
+      title?: unknown;
+      filename?: unknown;
+      content?: unknown;
+      mimeType?: unknown;
+    };
+    const content = typeof body.content === 'string' ? body.content.trim() : '';
+    if (!content) {
+      res.status(400).json({ ok: false, error: 'Document content is required.' });
+      return;
+    }
+    const filename =
+      typeof body.filename === 'string' && body.filename.trim()
+        ? body.filename.trim().slice(0, 160)
+        : 'document.txt';
+    const title =
+      typeof body.title === 'string' && body.title.trim()
+        ? body.title.trim().slice(0, 140)
+        : filename.replace(/\.[^.]+$/, '');
+    const mimeType =
+      typeof body.mimeType === 'string' && body.mimeType.trim()
+        ? body.mimeType.trim().slice(0, 80)
+        : 'text/plain';
+
+    const doc = ingestKnowledgeDocument({ title, filename, content, mimeType });
+    res.status(201).json({
+      ok: true,
+      document: doc,
+      documents: listKnowledgeDocuments(),
+    });
+  });
+
+  app.delete('/api/forgex/knowledge/:id', (req, res) => {
+    const id = String(req.params.id ?? '').trim();
+    if (!id) {
+      res.status(400).json({ ok: false, error: 'Document ID is required.' });
+      return;
+    }
+    const deleted = deleteKnowledgeDocument(id);
+    res.json({
+      ok: deleted,
+      documents: listKnowledgeDocuments(),
+    });
+  });
+
+  app.post('/api/forgex/knowledge/search', (req, res) => {
+    const body = (req.body ?? {}) as { query?: unknown; limit?: unknown };
+    const query = typeof body.query === 'string' ? body.query.trim() : '';
+    const limit =
+      typeof body.limit === 'number' && Number.isFinite(body.limit)
+        ? Math.max(1, Math.min(10, Math.round(body.limit)))
+        : 4;
+    const hits = query ? searchKnowledgeBase(query, limit) : [];
+    res.json({ ok: true, query, hits });
+  });
+
+  // Signed & SHA-256 Checksummed Desktop App Distribution Bundles
+  app.get('/api/forgex/downloads/desktop', (_req, res) => {
+    res.json({
+      ok: true,
+      version: '1.0.0',
+      bundles: listDesktopReleaseBundles(),
+    });
+  });
+
+  app.get('/api/forgex/downloads/desktop/:platform', (req, res) => {
+    const platform = String(req.params.platform ?? '').toLowerCase();
+    const resolved = getDesktopReleaseBundleDownload(platform);
+    if (!resolved) {
+      res.status(404).json({ ok: false, error: 'Unknown desktop bundle platform.' });
+      return;
+    }
+    res.setHeader('Content-Type', 'application/json; charset=utf-8');
+    res.setHeader('X-Content-Type-Options', 'nosniff');
+    res.setHeader('X-FORGEX-SHA256', resolved.bundle.sha256);
+    res.setHeader('X-FORGEX-Signature-ID', resolved.bundle.signatureId);
+    res.setHeader(
+      'Content-Disposition',
+      `attachment; filename="${resolved.bundle.filename}"`
+    );
+    res.send(resolved.fileContent);
+  });
+
   app.get('/api/forgex/index', async (_req, res) => {
     const geminiConfigured = Boolean(getAiClient());
     const ollamaCloudConfigured = Boolean(getOllamaApiKey());
@@ -2194,6 +2298,21 @@ async function createServer() {
       );
       if (nemotronRefBlock) {
         systemInstruction = `${systemInstruction}\n\n${nemotronRefBlock}`;
+      }
+
+      if (body.groundKnowledge !== false) {
+        const knowledgeCtx = buildKnowledgeGroundingBlock(prompt);
+        if (knowledgeCtx.promptBlock) {
+          systemInstruction = `${systemInstruction}${knowledgeCtx.promptBlock}`;
+        }
+      }
+
+      const activeSkillIds = Array.isArray(body.activeSkillIds)
+        ? body.activeSkillIds.filter((id): id is string => typeof id === 'string').slice(0, 24)
+        : [];
+      const skillBlock = buildActiveSkillsDirective(activeSkillIds);
+      if (skillBlock) {
+        systemInstruction = `${systemInstruction}${skillBlock}`;
       }
 
       const catalogEntry = findCatalogModel(selectedModelId, BUILTIN_MODEL_CATALOG, provider);

@@ -7,7 +7,7 @@ import {
   HardDrive,
   Laptop,
 } from 'lucide-react';
-import { useEffect, useRef, useState, type FormEvent } from 'react';
+import { useEffect, useRef, useState } from 'react';
 import type { ExecutionEnvironment, WorkspaceProject } from '../types/quartz';
 
 const ENV_OPTIONS: Array<{
@@ -177,8 +177,7 @@ export function ProjectScopeSelector({
     };
   }, [open]);
 
-  const handleCreate = (e: FormEvent) => {
-    e.preventDefault();
+  const handleCreate = () => {
     if (!newName.trim()) return;
     onCreateProject(newName.trim());
     setNewName('');
@@ -224,26 +223,34 @@ export function ProjectScopeSelector({
           </div>
 
           {adding && (
-            <form
-              onSubmit={handleCreate}
+            <div
+              role="group"
+              aria-label="Create new project scope"
               className="flex items-center gap-1.5 border-b border-[var(--q-border-subtle)] bg-[var(--q-card)] p-2"
             >
               <input
                 type="text"
                 value={newName}
                 onChange={(e) => setNewName(e.target.value)}
+                onKeyDown={(e) => {
+                  if (e.key === 'Enter') {
+                    e.preventDefault();
+                    handleCreate();
+                  }
+                }}
                 placeholder="e.g. mobile-api/"
                 autoFocus
                 className="min-h-[32px] flex-1 rounded-lg border border-[var(--q-border)] bg-[var(--q-canvas)] px-2 font-mono text-xs text-[var(--q-fg)] placeholder:text-[var(--q-fg-subtle)] focus:border-[var(--q-accent)] focus:outline-none"
               />
               <button
-                type="submit"
+                type="button"
+                onClick={handleCreate}
                 disabled={!newName.trim()}
                 className="min-h-[32px] rounded-lg bg-[var(--q-accent)] px-2.5 text-xs font-semibold text-[var(--q-accent-fg)] disabled:opacity-50"
               >
                 Add
               </button>
-            </form>
+            </div>
           )}
 
           <ul className="quartz-scroll max-h-60 space-y-1 overflow-y-auto p-1.5">

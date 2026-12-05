@@ -4,6 +4,7 @@ import {
   ChevronDown,
   Cloud,
   Cpu,
+  Database,
   Download,
   FolderSearch,
   Globe,
@@ -33,8 +34,9 @@ import type {
 } from '../types/quartz';
 import { DeterministicWorkbench } from './DeterministicWorkbench';
 import { GoogleDriveDrawer } from './GoogleDriveDrawer';
+import { KnowledgeBasePanel } from './KnowledgeBasePanel';
 
-type DrawerTab = 'tools' | 'drive' | 'advanced';
+type DrawerTab = 'knowledge' | 'tools' | 'drive' | 'advanced';
 
 interface ModeContextPanelProps {
   activeMode: QuartzModeId;
@@ -81,7 +83,7 @@ export function ModeContextPanel({
   onExportWorkspace,
   onRefreshHealth,
 }: ModeContextPanelProps) {
-  const [activeTab, setActiveTab] = useState<DrawerTab>('tools');
+  const [activeTab, setActiveTab] = useState<DrawerTab>('knowledge');
   const mode = getQuartzMode(activeMode);
 
   if (!open) return null;
@@ -142,59 +144,47 @@ export function ModeContextPanel({
             </button>
           </div>
 
-          {/* 3-Tab Switcher */}
+          {/* 4-Tab Switcher */}
           <div
             role="tablist"
-            aria-label="Settings drawer sections"
-            className="mt-3 grid grid-cols-3 gap-1 rounded-xl bg-[var(--q-canvas)] p-1"
+            aria-label="Tools drawer sections"
+            className="mt-3 grid grid-cols-4 gap-1 rounded-xl bg-[var(--q-canvas)] p-1"
           >
-            <button
-              type="button"
-              role="tab"
-              aria-selected={activeTab === 'tools'}
-              onClick={() => setActiveTab('tools')}
-              className={`inline-flex min-h-[38px] items-center justify-center gap-1.5 rounded-lg px-2 text-xs font-semibold transition-colors whitespace-nowrap ${
-                activeTab === 'tools'
-                  ? 'bg-[var(--q-accent)] text-[var(--q-accent-fg)]'
-                  : 'text-[var(--q-fg-muted)] hover:text-[var(--q-fg)]'
-              }`}
-            >
-              <Wrench className="h-3.5 w-3.5 shrink-0" aria-hidden="true" />
-              <span>Tools</span>
-            </button>
-            <button
-              type="button"
-              role="tab"
-              aria-selected={activeTab === 'drive'}
-              onClick={() => setActiveTab('drive')}
-              className={`inline-flex min-h-[38px] items-center justify-center gap-1.5 rounded-lg px-2 text-xs font-semibold transition-colors whitespace-nowrap ${
-                activeTab === 'drive'
-                  ? 'bg-[#2563EB] text-[#FFFFFF]'
-                  : 'text-[#CBD5E1] hover:text-[#F8FAFC]'
-              }`}
-            >
-              <FolderSearch className="h-3.5 w-3.5 shrink-0" aria-hidden="true" />
-              <span>Drive</span>
-            </button>
-            <button
-              type="button"
-              role="tab"
-              aria-selected={activeTab === 'advanced'}
-              onClick={() => setActiveTab('advanced')}
-              className={`inline-flex min-h-[38px] items-center justify-center gap-1.5 rounded-lg px-2 text-xs font-semibold transition-colors whitespace-nowrap ${
-                activeTab === 'advanced'
-                  ? 'bg-[#2563EB] text-[#FFFFFF]'
-                  : 'text-[#CBD5E1] hover:text-[#F8FAFC]'
-              }`}
-            >
-              <ShieldCheck className="h-3.5 w-3.5 shrink-0" aria-hidden="true" />
-              <span>Advanced</span>
-            </button>
+            {(
+              [
+                { id: 'knowledge', label: 'Knowledge', icon: Database },
+                { id: 'tools', label: 'Tools', icon: Wrench },
+                { id: 'drive', label: 'Drive', icon: FolderSearch },
+                { id: 'advanced', label: 'System', icon: ShieldCheck },
+              ] as const
+            ).map((tab) => {
+              const TabIcon = tab.icon;
+              const selected = activeTab === tab.id;
+              return (
+                <button
+                  key={tab.id}
+                  type="button"
+                  role="tab"
+                  aria-selected={selected}
+                  onClick={() => setActiveTab(tab.id)}
+                  className={`inline-flex min-h-[36px] items-center justify-center gap-1 rounded-lg px-1.5 text-[11px] font-semibold transition-colors whitespace-nowrap ${
+                    selected
+                      ? 'bg-[var(--q-accent)] text-[var(--q-accent-fg)]'
+                      : 'text-[var(--q-fg-muted)] hover:text-[var(--q-fg)]'
+                  }`}
+                >
+                  <TabIcon className="h-3.5 w-3.5 shrink-0" aria-hidden="true" />
+                  <span>{tab.label}</span>
+                </button>
+              );
+            })}
           </div>
         </div>
 
         {/* Drawer Content */}
         <div className="quartz-scroll flex-1 overflow-y-auto px-5 py-5">
+          {activeTab === 'knowledge' && <KnowledgeBasePanel />}
+
           {activeTab === 'tools' && (
             <div className="space-y-5">
               {/* Route & Reasoning Controls */}

@@ -91,6 +91,32 @@ interface PanelProps {
 
 const CATALOG_RECOMMENDATIONS: Array<Omit<PluginItem, 'active'>> = [
   {
+    id: 'cat-context7',
+    name: 'Context7 Live Docs MCP',
+    vendor: 'Upstash / Context7',
+    category: 'connector',
+    description: 'Pull up-to-date framework and library documentation straight into coding sessions.',
+    transportLabel: 'Global MCP · Docs',
+  },
+  {
+    id: 'cat-playwright',
+    name: 'Playwright Browser MCP',
+    vendor: 'Microsoft / MCP',
+    category: 'connector',
+    description: 'Automate headless browser testing, DOM snapshots, and end-to-end UI checks.',
+    transportLabel: 'Global MCP · Testing',
+    localDev: true,
+  },
+  {
+    id: 'cat-docker-mcp',
+    name: 'Docker Engine MCP',
+    vendor: 'Docker',
+    category: 'connector',
+    description: 'Inspect local containers, Compose services, logs, and image builds.',
+    transportLabel: 'Global MCP · Containers',
+    localDev: true,
+  },
+  {
     id: 'cat-linear',
     name: 'Linear',
     vendor: 'Linear',
@@ -105,6 +131,38 @@ const CATALOG_RECOMMENDATIONS: Array<Omit<PluginItem, 'active'>> = [
     category: 'connector',
     description: 'Search wikis, specs, and team knowledge bases during research.',
     transportLabel: 'Connector · By Notion',
+  },
+  {
+    id: 'cat-slack',
+    name: 'Slack',
+    vendor: 'Slack',
+    category: 'connector',
+    description: 'Summarize channels, draft updates, and search team threads on demand.',
+    transportLabel: 'Connector · By Slack',
+  },
+  {
+    id: 'cat-stripe',
+    name: 'Stripe',
+    vendor: 'Stripe',
+    category: 'connector',
+    description: 'Inspect products, webhook schemas, and payment API reference blueprints.',
+    transportLabel: 'Connector · By Stripe',
+  },
+  {
+    id: 'cat-huggingface',
+    name: 'Hugging Face Hub',
+    vendor: 'Hugging Face',
+    category: 'connector',
+    description: 'Discover open weights, GGUF quants, datasets, and Space deployments.',
+    transportLabel: 'Global · Open Models',
+  },
+  {
+    id: 'cat-vercel',
+    name: 'Vercel',
+    vendor: 'Vercel',
+    category: 'connector',
+    description: 'Preview builds, inspect edge logs, and manage frontend deployments.',
+    transportLabel: 'Connector · By Vercel',
   },
   {
     id: 'cat-postgres-mcp',
@@ -122,6 +180,14 @@ const CATALOG_RECOMMENDATIONS: Array<Omit<PluginItem, 'active'>> = [
     category: 'skill',
     description: 'Structured outline, thesis sharpening, and clarity pass for long-form writing.',
     transportLabel: 'Skill · Writing',
+  },
+  {
+    id: 'cat-skill-android-glance',
+    name: 'Android Glance & Compose',
+    vendor: 'FORGEX Mobile',
+    category: 'skill',
+    description: 'Jetpack Compose & Glance widget architecture, state actions, and bitmap utilities.',
+    transportLabel: 'Skill · Android',
   },
 ];
 

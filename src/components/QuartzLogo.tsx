@@ -105,6 +105,30 @@ export function ForgeXLogo({ className = 'w-8 h-8', glow = false }: ForgeXLogoPr
 /** Backwards-compatible alias so existing imports stay intact */
 export const QuartzLogo = ForgeXLogo;
 
+/**
+ * Animated 3D rotating/dancing vector FORGEX emblem used while thinking or streaming.
+ */
+export function ForgeXThinkingLogo({
+  size = 'md',
+}: {
+  size?: 'sm' | 'md';
+}) {
+  const outer = size === 'sm' ? 'h-6 w-6' : 'h-10 w-10';
+  const inner = size === 'sm' ? 'h-4 w-4' : 'h-7 w-7';
+
+  return (
+    <span
+      className={`relative inline-flex shrink-0 items-center justify-center ${outer}`}
+      aria-hidden="true"
+    >
+      <span className="forgex-orbit-ring pointer-events-none absolute inset-0 rounded-full border border-dashed border-[var(--q-accent)]/40" />
+      <span className="forgex-3d-dancer inline-flex items-center justify-center">
+        <ForgeXLogo className={inner} glow />
+      </span>
+    </span>
+  );
+}
+
 export function ForgeXWordmark({
   compact = false,
   showVersion = true,

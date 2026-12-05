@@ -1,0 +1,53 @@
+strategy:
+  matrix:
+    Linux:
+      imageName: 'ubuntu-latest'
+    macOS:
+      imageName: 'macOS-latest'
+    Windows:
+      imageName: 'windows-latest'
+
+trigger:
+- master
+
+pool:
+  vmImage: $(imageName)
+
+variables:
+  LoggingOptions: '-Dorg.slf4j.simpleLogger.defaultLogLevel=error -Dorg.slf4j.simpleLogger.log.org.apache.maven.cli.transfer.Slf4jMavenTransferListener=warn'
+
+steps:
+- task: CredScan@2
+  displayName: CredScan
+  inputs:
+    toolMajorVersion: 'V2'
+  condition: eq(variables['Agent.OS'], 'Windows_NT')
+
+- task: PoliCheck@1
+  displayName: PoliCheck
+  inputs:
+    inputType: 'Basic'
+    targetType: 'F'
+    targetArgument: '$(Build.SourcesDirectory)'
+    result: 'PoliCheck.xml'
+  condition: eq(variables['Agent.OS'], 'Windows_NT')
+  
+- task: Maven@3
+  displayName: 'package'
+  inputs:
+    mavenPomFile: 'pom.xml'
+    goals: 'package'
+    options: 'javadoc:aggregate -DpackageOutputDirectory=$(Build.ArtifactStagingDirectory)" -am'
+    mavenOptions: '$(LoggingOptions)'
+    publishJUnitResults: true 
+    testResultsFiles: '**/surefire-reports/TEST-*.xml'
+    findBugsRunAnalysis: true
+
+- task: ms.vss-governance-buildtask.governance-build-task-component-detection.ComponentGovernanceComponentDetection@0 
+  displayName: 'Component Detection'
+
+- task: PublishBuildArtifacts@1
+  displayName: 'Publish Artifact: drop'
+  inputs:
+    PathtoPublish: '$(Build.ArtifactStagingDirectory)'
+  condition: and(succeeded(), eq(variables['Build.SourceBranch'], 'refs/heads/master'))

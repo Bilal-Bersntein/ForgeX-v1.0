@@ -1,4 +1,4 @@
-import { Check, FolderGit2, Plug, Settings } from 'lucide-react';
+import { Check, Download, FolderGit2, Plug, Settings } from 'lucide-react';
 import { QUARTZ_MODE_ORDER, QUARTZ_MODES } from '../modes/modeDefinitions';
 import type { InterfaceLayout, QuartzModeId, WorkspaceProject } from '../types/quartz';
 import { ForgeXLogo, ForgeXWordmark, ModeIcon } from './QuartzLogo';
@@ -13,6 +13,7 @@ interface DesktopModeRailProps {
   onSelectMode: (modeId: QuartzModeId) => void;
   onSelectProject: (projectId: string) => void;
   onOpenPlugins?: () => void;
+  onOpenDownloadApp?: () => void;
   onOpenSettings: () => void;
 }
 
@@ -26,6 +27,7 @@ export function DesktopModeRail({
   onSelectMode,
   onSelectProject,
   onOpenPlugins,
+  onOpenDownloadApp,
   onOpenSettings,
 }: DesktopModeRailProps) {
   if (collapsed) return null;
@@ -140,8 +142,19 @@ export function DesktopModeRail({
         )}
       </div>
 
-      {/* Bottom Plugins, Settings Trigger & Release Info */}
+      {/* Bottom Plugins, Download App & Settings Trigger */}
       <div className="space-y-0.5 border-t border-[var(--q-border)] p-3">
+        {onOpenDownloadApp && (
+          <button
+            type="button"
+            onClick={onOpenDownloadApp}
+            className="flex min-h-[38px] w-full items-center gap-2.5 rounded-xl border border-[var(--q-border)] bg-[var(--q-card)] px-3 py-1.5 text-left text-xs font-semibold text-[var(--q-fg)] transition-colors hover:border-[var(--q-accent)] hover:bg-[var(--q-muted)]"
+          >
+            <Download className="h-4 w-4 text-[var(--q-accent)]" aria-hidden="true" />
+            <span>Download App</span>
+            <span className="ml-auto font-mono text-[10px] text-[var(--q-fg-subtle)]">Signed</span>
+          </button>
+        )}
         {onOpenPlugins && (
           <button
             type="button"
@@ -149,7 +162,7 @@ export function DesktopModeRail({
             className="flex min-h-[38px] w-full items-center gap-2.5 rounded-xl px-3 py-1.5 text-left text-xs font-semibold text-[var(--q-fg-muted)] transition-colors hover:bg-[var(--q-muted)] hover:text-[var(--q-fg)]"
           >
             <Plug className="h-4 w-4 text-[var(--q-fg-subtle)]" aria-hidden="true" />
-            <span>Plugins</span>
+            <span>Plugins &amp; Skills</span>
           </button>
         )}
         <button

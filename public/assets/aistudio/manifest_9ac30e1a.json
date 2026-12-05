@@ -1,0 +1,97 @@
+{
+  "name": "OmniDesk AI — Enterprise Customer Service & Agent Studio",
+  "short_name": "OmniDesk AI",
+  "description": "Enterprise AI-Powered Customer Service, Helpdesk & Autonomous Agent Studio Platform powered by Google AI Studio Canary and NVIDIA NeMo Guardrails.",
+  "start_url": "/",
+  "scope": "/",
+  "display": "standalone",
+  "display_override": [
+    "window-controls-overlay",
+    "standalone",
+    "minimal-ui"
+  ],
+  "background_color": "#0a0f1d",
+  "theme_color": "#6366f1",
+  "orientation": "any",
+  "dir": "ltr",
+  "lang": "en-US",
+  "categories": [
+    "business",
+    "productivity",
+    "utilities"
+  ],
+  "icons": [
+    {
+      "src": "/static/icons/icon-192.png",
+      "sizes": "192x192",
+      "type": "image/png",
+      "purpose": "any"
+    },
+    {
+      "src": "/static/icons/icon-maskable-192.png",
+      "sizes": "192x192",
+      "type": "image/png",
+      "purpose": "maskable"
+    },
+    {
+      "src": "/static/icons/icon-512.png",
+      "sizes": "512x512",
+      "type": "image/png",
+      "purpose": "any"
+    },
+    {
+      "src": "/static/icons/icon-maskable-512.png",
+      "sizes": "512x512",
+      "type": "image/png",
+      "purpose": "maskable"
+    }
+  ],
+  "shortcuts": [
+    {
+      "name": "Ticket Command Center",
+      "short_name": "Tickets",
+      "description": "Inspect and manage active customer support tickets",
+      "url": "/#tickets-view",
+      "icons": [{ "src": "/static/icons/icon-192.png", "sizes": "192x192" }]
+    },
+    {
+      "name": "Build My Agent",
+      "short_name": "Agent Studio",
+      "description": "Design and fine-tune custom AI autonomous agents",
+      "url": "/#agent-studio-view",
+      "icons": [{ "src": "/static/icons/icon-192.png", "sizes": "192x192" }]
+    },
+    {
+      "name": "Retily Toolkit",
+      "short_name": "Retily",
+      "description": "60-second website auto-crawler and zero-hallucination gaps",
+      "url": "/#retily-view",
+      "icons": [{ "src": "/static/icons/icon-192.png", "sizes": "192x192" }]
+    },
+    {
+      "name": "Live Chat & Voice AI",
+      "short_name": "Live Chat",
+      "description": "Customer live chat and text-to-speech simulator",
+      "url": "/#chat-simulator-view",
+      "icons": [{ "src": "/static/icons/icon-192.png", "sizes": "192x192" }]
+    }
+  ],
+  "screenshots": [
+    {
+      "src": "/static/icons/icon-512.png",
+      "sizes": "512x512",
+      "type": "image/png",
+      "form_factor": "wide",
+      "label": "OmniDesk AI Enterprise Helpdesk Dashboard"
+    },
+    {
+      "src": "/static/icons/icon-512.png",
+      "sizes": "512x512",
+      "type": "image/png",
+      "form_factor": "narrow",
+      "label": "OmniDesk AI Mobile Responsive Command Center"
+    }
+  ],
+  "prefer_related_applications": false,
+  "related_applications": []
+}

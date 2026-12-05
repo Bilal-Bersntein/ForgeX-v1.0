@@ -106,6 +106,7 @@ interface PromptComposerProps {
   onSelectProject: (projectId: string) => void;
   onCreateProject: (name: string) => WorkspaceProject | null;
   onSelectModel: (entry: ModelCatalogEntry) => void;
+  onAddCustomModel?: (entry: ModelCatalogEntry) => void;
   onRefreshModels: () => void;
   onChangeReasoningDepth: (depth: ReasoningDepth) => void;
   onOpenGeneralSettings: () => void;
@@ -155,6 +156,7 @@ export function PromptComposer({
   onSelectProject,
   onCreateProject,
   onSelectModel,
+  onAddCustomModel,
   onRefreshModels,
   onChangeReasoningDepth,
   onOpenGeneralSettings,
@@ -529,6 +531,7 @@ export function PromptComposer({
                 selectedModel={selectedModel}
                 providerStatus={providerStatus}
                 onSelectModel={onSelectModel}
+                onAddCustomModel={onAddCustomModel}
                 onRefreshModels={onRefreshModels}
                 onOpenVault={onOpenVaultSettings}
               />
